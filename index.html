@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Meme Camera 🎭📷</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ═══════ LOADING SCREEN ═══════ -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-card">
+      <div class="loading-emoji">🎭</div>
+      <h1 class="loading-title">Meme Camera</h1>
+      <p class="loading-sub">Đang tải MediaPipe AI models...</p>
+      <div class="loading-bar">
+        <div id="loading-bar-fill" class="loading-bar-fill"></div>
+      </div>
+      <p id="loading-label" class="loading-label">Khởi tạo...</p>
+    </div>
+  </div>
+
+  <!-- ═══════ MAIN APP ═══════ -->
+  <div id="app" class="app-container">
+
+    <!-- Left: Camera Stage -->
+    <div class="camera-stage">
+      <!-- Hidden video element (camera source) -->
+      <video id="camera-video" autoplay playsinline muted
+             style="position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;"></video>
+
+      <!-- Main output canvas -->
+      <canvas id="output-canvas" class="output-canvas"></canvas>
+
+      <!-- HUD Overlay (DOM-based, NOT baked into canvas) -->
+      <div id="hud-overlay" class="hud-overlay">
+        <span class="hud-line">Đang chờ camera...</span>
+      </div>
+
+      <!-- Status bar -->
+      <div id="status-bar" class="status-bar">Meme Camera v1.0 — Sẵn sàng</div>
+    </div>
+
+    <!-- Right: Control Panel (hidden in clean mode) -->
+    <div class="control-panel">
+
+      <!-- Header -->
+      <div class="panel-header">
+        <h2 class="panel-title">🎭 Meme Camera</h2>
+        <div class="panel-actions">
+          <button id="btn-clean-mode" class="btn-icon" title="Mở cửa sổ sạch cho Google Meet">
+            📺 Stream
+          </button>
+          <button id="btn-meet-guide" class="btn-icon" title="Hướng dẫn dùng với Google Meet">
+            📹 Meet
+          </button>
+          <button id="btn-flip-cam" class="btn-icon" title="Lật camera (di động)">
+            🔄
+          </button>
+        </div>
+      </div>
+
+      <!-- Meme Gallery -->
+      <div class="panel-section">
+        <h3 class="section-title">Meme Gallery <span class="section-hint">(kéo thả ảnh để thay)</span></h3>
+        <div id="meme-gallery" class="meme-gallery"></div>
+      </div>
+
+      <!-- Keyboard Shortcuts Reference -->
+      <div class="panel-section shortcuts-section">
+        <h3 class="section-title">Phím tắt</h3>
+        <div class="shortcuts-grid">
+          <span class="key">1</span><span>-</span><span class="key">=</span><span class="desc">Test meme</span>
+          <span class="key">Space</span><span class="desc" style="grid-column: span 3">Quay về auto</span>
+          <span class="key">[</span><span class="key">]</span><span class="desc" style="grid-column: span 2">Chuyển meme</span>
+          <span class="key">D</span><span class="desc" style="grid-column: span 3">Bật/tắt HUD</span>
+          <span class="key">C</span><span class="desc" style="grid-column: span 3">Hiệu chuẩn mặt</span>
+          <span class="key">M</span><span class="desc" style="grid-column: span 3">Lật gương</span>
+          <span class="key">B</span><span class="desc" style="grid-column: span 3">Khung tracking</span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="panel-footer">
+        <p>Nhận diện biểu cảm + cử chỉ tay real-time.<br>
+        Dùng được trên mọi thiết bị có trình duyệt 🌐</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ GOOGLE MEET GUIDE MODAL ═══════ -->
+  <div id="meet-modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="btn-close-meet" class="modal-close">&times;</button>
+      <h2>📹 Dùng Meme Camera trên Google Meet</h2>
+
+      <div class="meet-method">
+        <h3>✨ Cách 1: Share Tab (Đơn giản nhất)</h3>
+        <ol>
+          <li>Bấm nút <strong>"📺 Stream"</strong> ở trên để mở cửa sổ sạch (không có HUD/sidebar).</li>
+          <li>Vào Google Meet → bấm <strong>"Present now"</strong> → <strong>"A tab"</strong>.</li>
+          <li>Chọn tab <strong>"Meme Camera"</strong> → tick <strong>"Share tab audio"</strong> → <strong>Share</strong>.</li>
+          <li>Đối phương sẽ thấy camera của bạn kèm meme filter!</li>
+        </ol>
+      </div>
+
+      <div class="meet-method">
+        <h3>🎬 Cách 2: OBS Virtual Camera (Pro)</h3>
+        <ol>
+          <li>Cài <a href="https://obsproject.com/download" target="_blank">OBS Studio</a> (Windows/macOS).</li>
+          <li>Thêm <strong>Browser Source</strong> → URL: <code style="user-select:all">?clean=1</code> (URL trang này + ?clean=1).</li>
+          <li>Hoặc dùng <strong>Window Capture</strong> để capture cửa sổ Stream Mode.</li>
+          <li>Bấm <strong>"Start Virtual Camera"</strong> trong OBS.</li>
+          <li>Google Meet → <strong>Settings ⚙ → Video → Camera → "OBS Virtual Camera"</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Script (ES Module) -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
